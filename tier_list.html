@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeehang Tier List</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #3f3f46, #09090b 55%, #000);
+      color: #f4f4f5;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .app { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .hint { color: #a1a1aa; font-size: 14px; margin-bottom: 6px; }
+    #titleInput {
+      width: min(760px, 100%);
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(255,255,255,.18);
+      color: white;
+      font-size: clamp(32px, 6vw, 58px);
+      font-weight: 950;
+      outline: none;
+      padding: 4px 0;
+    }
+    .actions, .row, .image-row, .pool-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button, .file-label {
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      background: white;
+      color: #18181b;
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+      transition: transform .12s ease;
+    }
+    button:hover, .file-label:hover { transform: translateY(-1px); }
+    .secondary { background: #e4e4e7; }
+    .danger { background: #ef4444; color: white; }
+    .ghost { background: #27272a; color: white; border: 1px solid rgba(255,255,255,.12); }
+    .panel {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: 0 22px 70px rgba(0,0,0,.32);
+      backdrop-filter: blur(10px);
+      margin-bottom: 18px;
+    }
+    #board {
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: #09090b;
+    }
+    .board-title {
+      background: #18181b;
+      padding: 18px;
+      font-size: 26px;
+      font-weight: 950;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .tier-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      height: 128px;
+      min-height: 128px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .tier-label {
+      position: relative;
+      color: #09090b;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      text-align: center;
+    }
+    .tier-label input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      outline: none;
+      text-align: center;
+      color: inherit;
+      padding: 0;
+    }
+    .rank { font-size: 36px; font-weight: 950; }
+    .rank-name { font-size: 12px; font-weight: 900; opacity: .78; }
+    .tier-tools {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: none;
+      gap: 4px;
+      align-items: center;
+    }
+    .tier-label:hover .tier-tools { display: flex; }
+    .delete-tier {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      padding: 0;
+      background: rgba(0,0,0,.7);
+      color: white;
+      font-size: 12px;
+      box-shadow: none;
+    }
+    .tier-color {
+      width: 24px;
+      height: 24px;
+      border: 2px solid rgba(0,0,0,.55);
+      border-radius: 999px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .dropzone {
+      height: 128px;
+      min-height: 128px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 12px;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 12px;
+      align-items: center;
+      background: rgba(24,24,27,.9);
+    }
+    .empty { color: #71717a; align-self: center; font-size: 14px; }
+    .item {
+      flex: 0 0 auto;
+      width: 112px;
+      background: rgba(255,255,255,.96);
+      color: #18181b;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,.08);
+      box-shadow: 0 8px 18px rgba(0,0,0,.18);
+      cursor: grab;
+      position: relative;
+      user-select: none;
+    }
+    .item-img {
+      width: 112px;
+      height: 82px;
+      background: #f4f4f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a1a1aa;
+      font-size: 30px;
+      overflow: hidden;
+    }
+    .item-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item.no-title .item-img { height: 112px; }
+    .item.no-title .item-title { display: none; }
+    .item.text-only {
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .item.text-only .item-img { display: none; }
+    .item.text-only .item-title {
+      display: block;
+      white-space: normal;
+      overflow: hidden;
+      text-overflow: clip;
+      font-size: 15px;
+      line-height: 1.2;
+      font-weight: 950;
+      text-align: center;
+      padding: 0;
+    }
+    .item-title {
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .delete {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      padding: 0;
+      background: rgba(0,0,0,.75);
+      color: white;
+      box-shadow: none;
+      display: none;
+    }
+    .item:hover .delete { display: block; }
+    .form-panel {
+      background: white;
+      color: #18181b;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    input[type="text"], input[type="url"] {
+      min-width: min(100%, 280px);
+      flex: 1;
+      border: 1px solid #d4d4d8;
+      border-radius: 16px;
+      padding: 13px 14px;
+      outline: none;
+      font-size: 15px;
+    }
+    input[type="file"] { display: none; }
+    .preview-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      border: 1px solid #d4d4d8;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #a1a1aa;
+      font-size: 30px;
+      flex: 0 0 auto;
+    }
+    .preview-box img { width: 100%; height: 100%; object-fit: cover; }
+    .pool {
+      min-height: 142px;
+      border: 2px dashed #d4d4d8;
+      border-radius: 26px;
+      background: #fafafa;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .pool-items { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    .message { color: #52525b; font-size: 13px; margin-top: 10px; }
+    .small { font-size: 12px; color: #71717a; }
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .tier-row { grid-template-columns: 88px 1fr; }
+      .rank { font-size: 28px; }
+      .item, .item-img { width: 92px; }
+      .item-img { height: 70px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="topbar">
+      <div>
+        <div class="hint">Zeehang</div>
+        <input id="titleInput" value="Tier List" aria-label="ชื่อเทียร์ลิส" />
+      </div>
+      <div class="actions">
+        <button id="addTierBtn">+ เพิ่มแถว</button>
+        <button id="undoBtn" class="secondary">↶ ย้อนกลับ</button>
+        <button id="saveBtn" class="secondary">↓ เซฟลิสต์</button>
+        <button id="resetBtn" class="danger">↺ รีเซ็ต</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div id="board">
+        <div id="boardTitle" class="board-title">Tier List</div>
+        <div id="tiers"></div>
+      </div>
+    </section>
+
+    <section class="form-panel">
+      <div class="row">
+        <input id="itemName" type="text" placeholder="ชื่อไอเท็ม เช่น Minecraft, Naruto, ครูคณิต" />
+        <input id="imageUrl" type="url" placeholder="ลิงก์รูปภาพ หรือกดอัปโหลดด้านล่าง" />
+        <input id="itemColor" type="color" value="#ffffff" title="สีพื้นหลังการ์ดข้อความ" style="width:54px;height:46px;border:0;border-radius:14px;padding:4px;background:#e4e4e7;cursor:pointer;" />
+        <button id="addItemBtn">+ เพิ่มเข้าคลัง</button>
+      </div>
+
+      <div class="image-row" style="margin-top: 14px; justify-content: space-between;">
+        <div class="image-row">
+          <div id="preview" class="preview-box">▧</div>
+          <div>
+            <b>รูปไอเท็ม</b>
+            <div class="small">อัปโหลดจากเครื่อง หรือวางลิงก์รูปก็ได้</div>
+          </div>
+        </div>
+        <div class="actions">
+          <label for="fileInput" class="file-label secondary">เลือกรูปจากเครื่อง</label>
+          <input id="fileInput" type="file" accept="image/*" />
+          <button id="clearImageBtn" class="ghost">ล้างรูป</button>
+        </div>
+      </div>
+
+      <div id="pool" class="pool">
+        <div class="pool-head" style="justify-content: space-between;">
+          <b>คลังไอเท็ม</b>
+          <span class="small">ลากจากแถวกลับมาตรงนี้ได้</span>
+        </div>
+        <div id="poolItems" class="pool-items"></div>
+      </div>
+      <div id="message" class="message"></div>
+    </section>
+  </main>
+
+  <script>
+    const defaultTitle = "Tier List";
+    const defaultColors = ["#f86b6b", "#ffc071", "#ffe75a", "#83e6a5", "#8dc1f2", "#b8a7ef"];
+    const extraLowColors = [
+      "#f9a8d4",
+      "#d6a36a",
+      "#9ca3af"
+    ];
+    let title = localStorage.getItem("tier_title") || defaultTitle;
+    if (title === "Zeehang Tier List") title = defaultTitle;
+    let tiers = normalizeTiers(load("tiers"));
+    let pool = Array.isArray(load("pool")) ? load("pool") : [];
+    let uploadedImage = "";
+    let draggedId = "";
+    let autoScrollTimer = null;
+    let historyStack = [];
+
+    const titleInput = document.getElementById("titleInput");
+    const boardTitle = document.getElementById("boardTitle");
+    const tiersEl = document.getElementById("tiers");
+    const poolItemsEl = document.getElementById("poolItems");
+    const itemNameEl = document.getElementById("itemName");
+    const itemColorEl = document.getElementById("itemColor");
+    const poolEl = document.getElementById("pool");
+    const imageUrlEl = document.getElementById("imageUrl");
+    const fileInputEl = document.getElementById("fileInput");
+    const previewEl = document.getElementById("preview");
+    const messageEl = document.getElementById("message");
+
+    function getTierColorByRank(index) {
+      if (index < defaultColors.length) return defaultColors[index];
+      return extraLowColors[(index - defaultColors.length) % extraLowColors.length];
+    }
+
+    function createDefaultTiers() {
+      return [
+        { id: "s", label: "S", name: "โคตรสุด", color: defaultColors[0], items: [] },
+        { id: "a", label: "A", name: "ดีจัด", color: defaultColors[1], items: [] },
+        { id: "b", label: "B", name: "โอเค", color: defaultColors[2], items: [] },
+        { id: "c", label: "C", name: "กลางๆ", color: defaultColors[3], items: [] },
+        { id: "d", label: "D", name: "ยังไม่สุด", color: defaultColors[4], items: [] },
+        { id: "f", label: "F", name: "ไม่ไหวเพื่อน", color: defaultColors[5], items: [] },
+      ];
+    }
+
+    function normalizeTiers(savedTiers) {
+      if (!Array.isArray(savedTiers) || savedTiers.length === 0) {
+        return createDefaultTiers();
+      }
+      return savedTiers.map((tier, index) => ({
+        id: tier.id || makeId(),
+        label: tier.label || createDefaultTiers()[index % 6].label,
+        name: tier.name || createDefaultTiers()[index % 6].name,
+        color: tier.color || getTierColorByRank(index),
+        items: Array.isArray(tier.items) ? tier.items : [],
+      }));
+    }
+
+    function makeId() {
+      return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    }
+
+    function load(key) {
+      try { return JSON.parse(localStorage.getItem(key)); }
+      catch { return null; }
+    }
+
+    function save() {
+      localStorage.setItem("tiers", JSON.stringify(tiers));
+      localStorage.setItem("pool", JSON.stringify(pool));
+      localStorage.setItem("tier_title", title);
+    }
+
+    function snapshot() {
+      historyStack.push({
+        title,
+        tiers: JSON.parse(JSON.stringify(tiers)),
+        pool: JSON.parse(JSON.stringify(pool)),
+      });
+      if (historyStack.length > 30) historyStack.shift();
+    }
+
+    function allItems() {
+      return pool.concat(tiers.flatMap(tier => tier.items));
+    }
+
+    function findItem(itemId) {
+      return allItems().find(item => item.id === itemId);
+    }
+
+    function removeEverywhere(itemId) {
+      pool = pool.filter(item => item.id !== itemId);
+      tiers = tiers.map(tier => ({ ...tier, items: tier.items.filter(item => item.id !== itemId) }));
+    }
+
+    function moveToTier(itemId, tierId) {
+      const item = findItem(itemId);
+      if (!item) return;
+      snapshot();
+      removeEverywhere(itemId);
+      tiers = tiers.map(tier => tier.id === tierId ? { ...tier, items: [...tier.items, item] } : tier);
+      save();
+      render();
+    }
+
+    function moveToPool(itemId) {
+      const item = findItem(itemId);
+      if (!item) return;
+      snapshot();
+      removeEverywhere(itemId);
+      pool.push(item);
+      save();
+      render();
+    }
+
+    function setMessage(text) {
+      messageEl.textContent = text;
+    }
+
+    function escapeAttr(text) {
+      return String(text).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    function imageHTML(src, alt) {
+      if (!src) return "▧";
+      return `<img src="${escapeAttr(src)}" alt="${escapeAttr(alt)}" onerror="this.parentElement.textContent='▧'" />`;
+    }
+
+    function makeItem(item) {
+      const div = document.createElement("div");
+      const textOnly = item.title && !item.image;
+      div.className = textOnly ? "item text-only" : (item.title ? "item" : "item no-title");
+      if (textOnly) div.style.background = item.color || "#ffffff";
+      div.draggable = false;
+      div.dataset.id = item.id;
+      div.innerHTML = `
+        <button class="delete" title="ลบ">×</button>
+        <div class="item-img">${imageHTML(item.image, item.title)}</div>
+        <div class="item-title" title="${escapeAttr(item.title)}">${item.title ? escapeAttr(item.title) : "&nbsp;"}</div>
+      `;
+
+      div.addEventListener("pointerdown", event => {
+        if (event.target.closest(".delete")) return;
+        event.preventDefault();
+        draggedId = item.id;
+        window.lastDragY = event.clientY;
+        startAutoScroll();
+
+        const rect = div.getBoundingClientRect();
+        const offsetX = event.clientX - rect.left;
+        const offsetY = event.clientY - rect.top;
+        const ghost = div.cloneNode(true);
+        ghost.style.position = "fixed";
+        ghost.style.left = rect.left + "px";
+        ghost.style.top = rect.top + "px";
+        ghost.style.width = rect.width + "px";
+        ghost.style.zIndex = "99999";
+        ghost.style.pointerEvents = "none";
+        ghost.style.transform = "scale(1.03)";
+        ghost.style.opacity = "0.92";
+        document.body.appendChild(ghost);
+        div.style.opacity = "0.35";
+
+        const moveGhost = e => {
+          window.lastDragY = e.clientY;
+          ghost.style.left = e.clientX - offsetX + "px";
+          ghost.style.top = e.clientY - offsetY + "px";
+        };
+
+        const dropGhost = e => {
+          stopAutoScroll();
+          ghost.remove();
+          div.style.opacity = "";
+          document.removeEventListener("pointermove", moveGhost);
+          document.removeEventListener("pointerup", dropGhost);
+
+          const target = document.elementFromPoint(e.clientX, e.clientY);
+          const zone = target && target.closest(".dropzone");
+          const poolTarget = target && target.closest("#pool");
+
+          if (zone && zone.dataset.tier) {
+            moveToTier(item.id, zone.dataset.tier);
+            return;
+          }
+          if (poolTarget) {
+            moveToPool(item.id);
+          }
+        };
+
+        document.addEventListener("pointermove", moveGhost);
+        document.addEventListener("pointerup", dropGhost, { once: true });
+      });
+
+      div.querySelector(".delete").addEventListener("click", event => {
+        event.stopPropagation();
+        snapshot();
+        removeEverywhere(item.id);
+        save();
+        render();
+      });
+      return div;
+    }
+
+    function startAutoScroll() {
+      stopAutoScroll();
+      autoScrollTimer = setInterval(() => {
+        if (!window.lastDragY) return;
+        const edge = 90;
+        const speed = 18;
+        if (window.lastDragY < edge) window.scrollBy(0, -speed);
+        if (window.lastDragY > window.innerHeight - edge) window.scrollBy(0, speed);
+      }, 16);
+    }
+
+    function stopAutoScroll() {
+      if (autoScrollTimer) clearInterval(autoScrollTimer);
+      autoScrollTimer = null;
+    }
+
+    document.addEventListener("dragover", event => {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      window.lastDragY = event.clientY;
+    });
+
+    function renderPreview() {
+      const src = uploadedImage || imageUrlEl.value.trim();
+      previewEl.innerHTML = imageHTML(src, "ตัวอย่างรูป");
+    }
+
+    function render() {
+      titleInput.value = title;
+      boardTitle.textContent = title;
+      tiersEl.innerHTML = "";
+      poolItemsEl.innerHTML = "";
+
+      tiers.forEach((tier, index) => {
+        if (!tier.color) tier.color = getTierColorByRank(index);
+        const row = document.createElement("div");
+        row.className = "tier-row";
+        row.innerHTML = `
+          <div class="tier-label" style="background:${escapeAttr(tier.color)}">
+            <div class="tier-tools">
+              <input class="tier-color" type="color" value="${escapeAttr(tier.color)}" title="เปลี่ยนสีเทียร์" />
+              <button class="delete-tier" title="ลบเทียร์">×</button>
+            </div>
+            <input class="rank" type="text" value="${escapeAttr(tier.label)}" title="เปลี่ยนชื่อหัวเทียร์" />
+            <input class="rank-name" type="text" value="${escapeAttr(tier.name)}" title="เปลี่ยนคำอธิบายเทียร์" />
+          </div>
+          <div class="dropzone" data-tier="${tier.id}"></div>
+        `;
+
+        const rankInput = row.querySelector(".rank");
+        const rankNameInput = row.querySelector(".rank-name");
+        const tierColorInput = row.querySelector(".tier-color");
+        const deleteTierBtn = row.querySelector(".delete-tier");
+        const labelBox = row.querySelector(".tier-label");
+        let edited = false;
+        const takeEditSnapshot = () => {
+          if (!edited) {
+            snapshot();
+            edited = true;
+          }
+        };
+
+        rankInput.addEventListener("focus", takeEditSnapshot);
+        rankNameInput.addEventListener("focus", takeEditSnapshot);
+        tierColorInput.addEventListener("focus", takeEditSnapshot);
+
+        rankInput.addEventListener("input", () => { tier.label = rankInput.value; save(); });
+        rankNameInput.addEventListener("input", () => { tier.name = rankNameInput.value; save(); });
+        tierColorInput.addEventListener("input", () => {
+          tier.color = tierColorInput.value;
+          labelBox.style.background = tier.color;
+          save();
+        });
+        deleteTierBtn.addEventListener("click", () => {
+          snapshot();
+          pool.push(...tier.items);
+          tiers = tiers.filter(entry => entry.id !== tier.id);
+          save();
+          render();
+          setMessage("ลบเทียร์แล้ว ไอเท็มถูกย้ายกลับคลัง");
+        });
+
+        const dropzone = row.querySelector(".dropzone");
+        dropzone.addEventListener("dragover", e => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        });
+        dropzone.addEventListener("drop", e => {
+          e.preventDefault();
+          moveToTier(draggedId, tier.id);
+        });
+
+        if (tier.items.length) tier.items.forEach(item => dropzone.appendChild(makeItem(item)));
+        else {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "ลากไอเท็มมาวางตรงนี้";
+          dropzone.appendChild(empty);
+        }
+        tiersEl.appendChild(row);
+      });
+
+      if (pool.length) pool.forEach(item => poolItemsEl.appendChild(makeItem(item)));
+      else poolItemsEl.innerHTML = `<span class="small">ยังไม่มีไอเท็ม เพิ่มด้านบนก่อนเพื่อน</span>`;
+      renderPreview();
+    }
+
+    async function tryEmbedExternalImage(src) {
+      if (!src || String(src).startsWith("data:")) return src;
+      try {
+        const response = await fetch(src, { mode: "cors" });
+        if (!response.ok) return src;
+        const blob = await response.blob();
+        if (!blob.type.startsWith("image/")) return src;
+        return await new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || src));
+          reader.onerror = () => resolve(src);
+          reader.readAsDataURL(blob);
+        });
+      } catch {
+        return src;
+      }
+    }
+
+    async function addImageItemFromSrc(src, name = "") {
+      if (!src) return;
+      const embeddedSrc = await tryEmbedExternalImage(src);
+      uploadedImage = embeddedSrc;
+      if (name) itemNameEl.value = name;
+      renderPreview();
+      if (embeddedSrc === src && /^https?:\/\//i.test(src)) {
+        setMessage("เพิ่มรูปจากเว็บแล้ว แต่เว็บนี้อาจกันการเซฟ PNG ถ้ารูปหายให้คลิกขวาที่รูป > Copy image แล้ว Ctrl+V ในหน้านี้แทน");
+      } else {
+        setMessage("รูปพร้อมแล้ว ใส่ชื่อเพิ่มได้ หรือกดเพิ่มเข้าคลังได้เลย");
+      }
+    }
+
+    function addImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return false;
+      const reader = new FileReader();
+      reader.onload = () => addImageItemFromSrc(String(reader.result || ""));
+      reader.onerror = () => setMessage("อ่านไฟล์รูปไม่สำเร็จ ลองเลือกรูปใหม่");
+      reader.readAsDataURL(file);
+      return true;
+    }
+
+    async function addItem() {
+      const name = itemNameEl.value.trim();
+      const image = uploadedImage || imageUrlEl.value.trim();
+      if (!name && !image) {
+        setMessage("ใส่ชื่อหรือใส่รูปอย่างน้อย 1 อย่างก่อนนะเพื่อน");
+        return;
+      }
+      const finalImage = await tryEmbedExternalImage(image);
+      snapshot();
+      pool.push({ id: makeId(), title: name || "", image: finalImage, color: itemColorEl.value || "#ffffff" });
+      itemNameEl.value = "";
+      imageUrlEl.value = "";
+      itemColorEl.value = "#ffffff";
+      uploadedImage = "";
+      fileInputEl.value = "";
+      save();
+      render();
+      if (image && finalImage === image && /^https?:\/\//i.test(image)) {
+        setMessage("เพิ่มแล้ว แต่เว็บรูปนี้อาจกันการเซฟ PNG ถ้ารูปหายให้คลิกขวาที่รูป > Copy image แล้ว Ctrl+V ในหน้านี้แทน");
+      } else {
+        setMessage("เพิ่มไอเท็มแล้ว ลากไปจัดอันดับได้เลย");
+      }
+    }
+
+    titleInput.addEventListener("focus", snapshot, { once: true });
+    titleInput.addEventListener("input", () => {
+      title = titleInput.value;
+      boardTitle.textContent = title;
+      save();
+    });
+
+    imageUrlEl.addEventListener("input", () => {
+      if (imageUrlEl.value.trim()) uploadedImage = "";
+      renderPreview();
+    });
+
+    fileInputEl.addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        setMessage("ไฟล์นี้ไม่ใช่รูปภาพนะเพื่อน");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedImage = String(reader.result || "");
+        imageUrlEl.value = "";
+        renderPreview();
+        setMessage("เลือกรูปแล้ว ใส่ชื่อเพิ่มได้ หรือกดเพิ่มเข้าคลังได้เลย");
+      };
+      reader.onerror = () => setMessage("อ่านไฟล์รูปไม่สำเร็จ ลองเลือกรูปใหม่");
+      reader.readAsDataURL(file);
+    });
+
+    poolEl.addEventListener("dragover", event => {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      window.lastDragY = event.clientY;
+    });
+
+    poolEl.addEventListener("drop", event => {
+      event.preventDefault();
+      stopAutoScroll();
+
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (addImageFile(file)) return;
+
+      const html = event.dataTransfer.getData("text/html");
+      const uri = event.dataTransfer.getData("text/uri-list") || event.dataTransfer.getData("text/plain");
+      const match = html && html.match(/<img[^>]+src=["']([^"']+)["']/i);
+      const src = match ? match[1] : uri;
+
+      if (src && /^https?:\/\//i.test(src)) {
+        addImageItemFromSrc(src);
+        setMessage("เพิ่มรูปจากเว็บแล้ว แต่ถ้าเซฟ PNG แล้วรูปหาย ให้ลากไฟล์รูปจากเครื่องหรือ copy รูปมาวางแทน เพราะบางเว็บกัน export");
+        return;
+      }
+
+      if (draggedId) moveToPool(draggedId);
+    });
+
+    document.addEventListener("paste", event => {
+      const items = Array.from(event.clipboardData?.items || []);
+      const imageItem = items.find(item => item.type.startsWith("image/"));
+      if (!imageItem) return;
+      const file = imageItem.getAsFile();
+      addImageFile(file);
+    });
+
+    document.getElementById("clearImageBtn").addEventListener("click", () => {
+      uploadedImage = "";
+      imageUrlEl.value = "";
+      fileInputEl.value = "";
+      renderPreview();
+    });
+
+    document.getElementById("addItemBtn").addEventListener("click", addItem);
+    itemNameEl.addEventListener("keydown", event => { if (event.key === "Enter") addItem(); });
+    imageUrlEl.addEventListener("keydown", event => { if (event.key === "Enter") addItem(); });
+
+    document.getElementById("addTierBtn").addEventListener("click", () => {
+      snapshot();
+      tiers.push({
+        id: makeId(),
+        label: "NEW",
+        name: "แรงก์ใหม่",
+        color: getTierColorByRank(tiers.length),
+        items: [],
+      });
+      save();
+      render();
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const last = historyStack.pop();
+      if (!last) {
+        setMessage("ยังไม่มีอะไรให้ย้อนกลับ");
+        return;
+      }
+      title = last.title;
+      tiers = last.tiers;
+      pool = last.pool;
+      save();
+      render();
+      setMessage("ย้อนกลับแล้ว");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      snapshot();
+      title = defaultTitle;
+      tiers = createDefaultTiers();
+      pool = [];
+      historyStack = [];
+      uploadedImage = "";
+      imageUrlEl.value = "";
+      itemNameEl.value = "";
+      fileInputEl.value = "";
+      localStorage.removeItem("tiers");
+      localStorage.removeItem("pool");
+      localStorage.removeItem("tier_title");
+      save();
+      render();
+      setMessage("รีเซ็ตกลับค่าเริ่มต้น S A B C D F แล้ว");
+    });
+
+    async function loadImageForCanvas(src, itemId) {
+      return new Promise(resolve => {
+        const domImg = itemId ? document.querySelector(`.item[data-id="${CSS.escape(itemId)}"] img`) : null;
+        if (domImg && domImg.complete && domImg.naturalWidth > 0) {
+          return resolve(domImg);
+        }
+
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+
+        if (String(src).startsWith("data:")) {
+          img.src = src;
+          return;
+        }
+
+        img.crossOrigin = "anonymous";
+        img.src = src;
+      });
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function fitText(ctx, text, maxWidth) {
+      let output = String(text || "");
+      while (output.length > 1 && ctx.measureText(output).width > maxWidth) {
+        output = output.slice(0, -2) + "…";
+      }
+      return output;
+    }
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      try {
+        setMessage("กำลังบันทึกรูป...");
+
+        const scale = 2;
+        const width = 1100;
+        const titleHeight = 78;
+        const rowHeight = 128;
+        const leftWidth = 130;
+        const padding = 16;
+        const gap = 12;
+        const cardW = 112;
+        const cardH = 114;
+        const imageHeightWithTitle = 82;
+        const height = titleHeight + tiers.length * rowHeight;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          setMessage("เซฟรูปไม่สำเร็จ เพราะ browser ไม่รองรับ canvas");
+          return;
+        }
+
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#09090b";
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.fillStyle = "#18181b";
+        ctx.fillRect(0, 0, width, titleHeight);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 30px system-ui, -apple-system, Segoe UI, sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+        ctx.fillText(fitText(ctx, title, width - 40), 22, titleHeight / 2);
+
+        for (let tierIndex = 0; tierIndex < tiers.length; tierIndex += 1) {
+          const tier = tiers[tierIndex];
+          const y = titleHeight + tierIndex * rowHeight;
+
+          ctx.fillStyle = tier.color || getTierColorByRank(tierIndex);
+          ctx.fillRect(0, y, leftWidth, rowHeight);
+
+          ctx.fillStyle = "#18181b";
+          ctx.fillRect(leftWidth, y, width - leftWidth, rowHeight);
+
+          ctx.strokeStyle = "rgba(255,255,255,0.14)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#09090b";
+          ctx.textAlign = "center";
+          ctx.font = "950 38px system-ui, -apple-system, Segoe UI, sans-serif";
+          ctx.fillText(fitText(ctx, tier.label, leftWidth - 20), leftWidth / 2, y + 50);
+          ctx.font = "900 13px system-ui, -apple-system, Segoe UI, sans-serif";
+          ctx.fillText(fitText(ctx, tier.name, leftWidth - 16), leftWidth / 2, y + 80);
+
+          let x = leftWidth + padding;
+          const itemY = y + 7;
+
+          for (const item of tier.items) {
+            if (x + cardW > width - padding) break;
+
+            const hasTitle = Boolean(item.title);
+            const hasImage = Boolean(item.image);
+            const isTextOnly = hasTitle && !hasImage;
+            const bgColor = isTextOnly ? (item.color || "#ffffff") : "#ffffff";
+
+            ctx.fillStyle = bgColor;
+            drawRoundRect(ctx, x, itemY, cardW, cardH, 16);
+            ctx.fill();
+
+            if (hasImage) {
+              const imgH = hasTitle ? imageHeightWithTitle : cardH;
+              ctx.save();
+              drawRoundRect(ctx, x, itemY, cardW, imgH, 16);
+              ctx.clip();
+              ctx.fillStyle = "#f4f4f5";
+              ctx.fillRect(x, itemY, cardW, imgH);
+
+              const img = await loadImageForCanvas(item.image, item.id);
+              if (img) {
+                const ratio = Math.max(cardW / img.width, imgH / img.height);
+                const drawW = img.width * ratio;
+                const drawH = img.height * ratio;
+                const drawX = x + (cardW - drawW) / 2;
+                const drawY = itemY + (imgH - drawH) / 2;
+                ctx.drawImage(img, drawX, drawY, drawW, drawH);
+              } else {
+                ctx.fillStyle = "#a1a1aa";
+                ctx.font = "28px system-ui";
+                ctx.textAlign = "center";
+                ctx.fillText("▧", x + cardW / 2, itemY + 48);
+              }
+              ctx.restore();
+            }
+
+            if (hasTitle) {
+              ctx.fillStyle = "#18181b";
+              ctx.textAlign = "center";
+
+              if (isTextOnly) {
+                ctx.font = "950 16px system-ui, -apple-system, Segoe UI, sans-serif";
+                ctx.fillText(fitText(ctx, item.title, cardW - 14), x + cardW / 2, itemY + cardH / 2 + 4);
+              } else {
+                ctx.font = "800 13px system-ui, -apple-system, Segoe UI, sans-serif";
+                ctx.fillText(fitText(ctx, item.title, cardW - 12), x + cardW / 2, itemY + 100);
+              }
+            }
+
+            x += cardW + gap;
+          }
+        }
+
+        canvas.toBlob(blob => {
+          if (!blob) {
+            setMessage("เซฟรูปไม่สำเร็จ ลองใหม่อีกที");
+            return;
+          }
+
+          const url = URL.createObjectURL(blob);
+          messageEl.innerHTML = `
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+              <b>สร้างรูป PNG แล้ว</b>
+              <a href="${url}" download="zeehang-tier-list.png" style="background:#18181b;color:white;padding:10px 14px;border-radius:14px;text-decoration:none;font-weight:800;">กดโหลดรูป</a>
+              <a href="${url}" target="_blank" style="background:#e4e4e7;color:#18181b;padding:10px 14px;border-radius:14px;text-decoration:none;font-weight:800;">เปิดรูป</a>
+            </div>
+            <img src="${url}" alt="Tier list preview" style="max-width:100%;border-radius:18px;border:1px solid #d4d4d8;box-shadow:0 10px 30px rgba(0,0,0,.18);" />
+          `;
+        }, "image/png");
+      } catch (error) {
+        console.error(error);
+        setMessage("เซฟรูปไม่สำเร็จ ลองใช้รูปที่อัปโหลดจากเครื่องแทนลิงก์เว็บนอก");
+      }
+    });
+
+    // pool drop ถูกจัดการด้านบนแล้ว เพื่อรองรับทั้งลากไอเท็มกลับคลังและลากรูปเข้าคลัง
+
+    function runTests() {
+      console.assert(createDefaultTiers().length === 6, "default tiers should be 6");
+      console.assert(createDefaultTiers()[0].label === "S", "first tier should be S");
+      console.assert(normalizeTiers([]).length === 6, "empty saved tiers should restore defaults");
+      console.assert(normalizeTiers(null).length === 6, "broken saved tiers should restore defaults");
+      console.assert(Array.isArray(pool), "pool should be array");
+      const textOnlyTest = { title: "Text", image: "", color: "#ff0000" };
+      console.assert(Boolean(textOnlyTest.title && !textOnlyTest.image), "text-only item should be detected");
+    }
+
+    runTests();
+    render();
+  </script>
+</body>
+</html>
